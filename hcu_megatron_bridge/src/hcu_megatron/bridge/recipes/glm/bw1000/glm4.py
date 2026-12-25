@@ -195,6 +195,35 @@ def glm4_9b_sft_8gpu_bw1000_bf16_config() -> ConfigContainer:
     return cfg
 
 
+def glm4_9b_pretrain_8gpu_bw1000_bf16_perf_config() -> ConfigContainer:
+    """GLM-4-9B-0414 throughput-tuned pretraining on 8 BW1000 GPUs (TP=2, PP=2, DP=2).
+
+    The 21/19 split accounts for the vocabulary projection on the last
+    stage. This layout fits an 8192-token context without activation
+    recomputation on 64 GiB cards. RoPE fusion is opt-in.
+    """
+    cfg = glm4_9b_pretrain_8gpu_bw1000_bf16_config()
+    cfg.model.seq_length = 8192
+    cfg.dataset.seq_length = 8192
+    cfg.model.pipeline_model_parallel_size = 2
+    cfg.model.pipeline_model_parallel_layout = "Et*21|t*19L"
+    cfg.model.recompute_granularity = None
+    cfg.model.recompute_method = None
+    cfg.model.recompute_num_layers = None
+    return cfg
+
+
+def glm4_9b_pretrain_16gpu_bw1000_bf16_config() -> ConfigContainer:
+    """GLM-4-9B-0414 pretraining on 16 BW1000 GPUs (TP=2, PP=1, DP=8)."""
+    cfg = glm4_9b_pretrain_8gpu_bw1000_bf16_config()
+    cfg.model.recompute_granularity = None
+    cfg.model.recompute_method = None
+    cfg.model.recompute_num_layers = None
+    cfg.train.global_batch_size = 64
+    cfg.dist.use_tp_pp_dp_mapping = True
+    return cfg
+
+
 # ---------------------------------------------------------------------------
 # GLM-4-32B-0414 (61 layers [prime], 48 Q heads, 2 KV heads -> TP <= 2)
 # ---------------------------------------------------------------------------
@@ -326,6 +355,8 @@ def glm4_32b_sft_16gpu_bw1000_bf16_config() -> ConfigContainer:
 
 __all__ = [
     "glm4_9b_pretrain_8gpu_bw1000_bf16_config",
+    "glm4_9b_pretrain_8gpu_bw1000_bf16_perf_config",
+    "glm4_9b_pretrain_16gpu_bw1000_bf16_config",
     "glm4_9b_sft_8gpu_bw1000_bf16_config",
     "glm4_32b_pretrain_8gpu_bw1000_bf16_config",
     "glm4_32b_sft_8gpu_bw1000_bf16_config",

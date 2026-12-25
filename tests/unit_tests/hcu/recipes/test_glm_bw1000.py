@@ -95,6 +95,51 @@ def test_glm4_9b_and_32b_recipes_topology(monkeypatch):
     assert cfg_32b_16.model.pipeline_model_parallel_layout == "Et*6|t*8|t*8|t*8|t*8|t*8|t*8|t*7L"
 
 
+def test_glm4_9b_perf_recipe_topology(monkeypatch):
+    import hcu_megatron.bridge.recipes.glm.bw1000.glm4 as glm4_mod
+
+    monkeypatch.setattr(glm4_mod, "AutoBridge", _FakeAutoBridge)
+    monkeypatch.setenv("LOCAL_HF_PATH", "/models/glm4")
+
+    cfg = glm4_mod.glm4_9b_pretrain_8gpu_bw1000_bf16_perf_config()
+    assert isinstance(cfg, ConfigContainer)
+    assert cfg.model.tensor_model_parallel_size == 2
+    assert cfg.model.pipeline_model_parallel_size == 2
+    assert cfg.model.pipeline_model_parallel_layout == "Et*21|t*19L"
+    assert cfg.model.seq_length == 8192
+    assert cfg.dataset.seq_length == 8192
+    assert cfg.model.recompute_granularity is None
+    assert cfg.model.recompute_method is None
+    assert cfg.model.recompute_num_layers is None
+    assert cfg.train.global_batch_size == 32
+    assert cfg.model.apply_rope_fusion is False
+
+
+def test_glm4_9b_pretrain_16gpu_recipe_topology(monkeypatch):
+    import hcu_megatron.bridge.recipes.glm.bw1000.glm4 as glm4_mod
+    from hcu_megatron.bridge.recipes import glm as glm_recipes
+    from hcu_megatron.bridge.recipes.glm import glm4 as glm4_recipes
+
+    monkeypatch.setattr(glm4_mod, "AutoBridge", _FakeAutoBridge)
+    monkeypatch.setenv("LOCAL_HF_PATH", "/models/glm4")
+
+    recipe = glm_recipes.glm4_9b_pretrain_16gpu_bw1000_bf16_config
+    assert recipe is glm4_recipes.glm4_9b_pretrain_16gpu_bw1000_bf16_config
+    cfg = recipe()
+    assert isinstance(cfg, ConfigContainer)
+    assert cfg.model.tensor_model_parallel_size == 2
+    assert cfg.model.pipeline_model_parallel_size == 1
+    assert cfg.model.seq_length == 4096
+    assert cfg.dataset.seq_length == 4096
+    assert cfg.train.global_batch_size == 64
+    assert cfg.train.micro_batch_size == 1
+    assert cfg.dist.use_tp_pp_dp_mapping is True
+    assert cfg.model.recompute_granularity is None
+    assert cfg.model.recompute_method is None
+    assert cfg.model.recompute_num_layers is None
+    assert cfg.model.apply_rope_fusion is False
+
+
 def test_glm47_flash_recipes_topology(monkeypatch):
     import hcu_megatron.bridge.recipes.glm.bw1000.glm47_flash as flash_mod
 

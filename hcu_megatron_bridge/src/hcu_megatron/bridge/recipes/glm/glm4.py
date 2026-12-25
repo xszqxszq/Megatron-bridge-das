@@ -18,6 +18,8 @@ from __future__ import annotations
 
 from hcu_megatron.bridge.recipes.glm.bw1000.glm4 import (
     glm4_9b_pretrain_8gpu_bw1000_bf16_config,
+    glm4_9b_pretrain_8gpu_bw1000_bf16_perf_config,
+    glm4_9b_pretrain_16gpu_bw1000_bf16_config,
     glm4_9b_sft_8gpu_bw1000_bf16_config,
     glm4_32b_pretrain_8gpu_bw1000_bf16_config,
     glm4_32b_sft_8gpu_bw1000_bf16_config,
@@ -28,6 +30,8 @@ from hcu_megatron.bridge.recipes.glm.bw1000.glm4 import (
 
 __all__ = [
     "glm4_9b_pretrain_8gpu_bw1000_bf16_config",
+    "glm4_9b_pretrain_8gpu_bw1000_bf16_perf_config",
+    "glm4_9b_pretrain_16gpu_bw1000_bf16_config",
     "glm4_9b_sft_8gpu_bw1000_bf16_config",
     "glm4_32b_pretrain_8gpu_bw1000_bf16_config",
     "glm4_32b_sft_8gpu_bw1000_bf16_config",
